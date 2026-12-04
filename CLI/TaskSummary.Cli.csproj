@@ -5,6 +5,19 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>tsummary</ToolCommandName>
+    <PackageId>TaskSummary.Cli</PackageId>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console.Cli" Version="0.57.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../Docs/help/*.md" LogicalName="help/%(Filename)%(Extension)" />
+  </ItemGroup>
 
 </Project>
