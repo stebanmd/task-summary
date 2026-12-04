@@ -55,3 +55,17 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Secrets: never commit. Only the empty template is tracked.
+.env.*
+!.env.example
+secrets.json
+*.pem
+*.pfx
+appsettings.*.local.json
+
+# Local tool and editor state
+.claude/settings.local.json
+CLAUDE.local.md
+*.user
+.DS_Store

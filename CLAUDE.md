@@ -1,0 +1,48 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repository. Read `README.md` for the product context.
+
+## Project in one paragraph
+
+TaskSummary is a short learning POC: a .NET 10 CLI that reads GitHub issues/Project items, asks Claude to enrich
+title-only tasks and estimate them (story points or hours), and runs a triage agent where Claude calls backend
+functions (`add_label`, `assign_user`, ...) through tool use. Keep it small. Prefer the simplest thing that works
+over production patterns (no microservices, no DI frameworks, no database unless a feature needs one).
+
+## Commands
+
+```bash
+dotnet build                      # build the solution (TaskSummary.slnx)
+dotnet test                       # run Reqnroll/xUnit specs
+dotnet run --project CLI -- <args>
+```
+
+In VS Code the same commands are the `build`, `test` and `run-cli` tasks in `.vscode/tasks.json`.
+
+## Layout
+
+- `CLI/` console app, project `TaskSummary.Cli`.
+- `Specs/` Reqnroll + xUnit project `TaskSummary.Specs`. Feature files in `Specs/Features/`, step definitions in `Specs/Steps/`.
+
+## How we work
+
+- **BDD first.** Every new behavior starts as a Gherkin scenario in `Specs/Features/`, then step definitions, then code.
+  Scenarios describe behavior in business language, not implementation.
+- **No real network in specs.** GitHub and Claude are reached through small interfaces so specs can use fakes.
+  Calls to the real APIs cost money and are only made when running the CLI by hand.
+- **Claude integration**: use the official `Anthropic` NuGet package (`AnthropicClient`), never raw HTTP or
+  third-party wrappers. Default model `claude-sonnet`. Backend actions are exposed to Claude as tools
+  (Messages API tool use); the tool handlers live in our code and validate every input before acting on GitHub.
+- **Git**: Claude never runs `git add`, `git commit` or `git push`. Suggest a Conventional Commits message
+  (`feat:`, `fix:`, `chore:`, `docs:`, `test:`) instead and let the owner commit.
+
+## Secrets and public repo rules
+
+This repository is public.
+
+- Never write a real key, token, repo-private URL, or personal data into any tracked file, test, fixture, or log.
+- Credentials come only from environment variables: `ANTHROPIC_API_KEY`, `GITHUB_TOKEN` (see `.env.example`).
+  Locally they live in `.env`, which is gitignored.
+- Do not print secrets or full HTTP headers to the console or logs.
+- Test fixtures use invented data (fake repos, fake users), never copies of real issues.
+- Before suggesting a commit, check `git status` for anything that looks like a secret.
