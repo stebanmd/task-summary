@@ -1,0 +1,5 @@
+{
+  "dotnet.defaultSolution": "TaskSummary.slnx",
+  "cucumber.features": ["Specs/**/*.feature"],
+  "cucumber.glue": ["Specs/**/*.cs"]
+}

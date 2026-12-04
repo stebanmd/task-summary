@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/CLI/">
+    <Project Path="CLI/TaskSummary.Cli.csproj" />
+  </Folder>
+  <Folder Name="/Specs/">
+    <Project Path="Specs/TaskSummary.Specs.csproj" />
+  </Folder>
+</Solution>
