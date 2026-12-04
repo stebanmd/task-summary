@@ -16,14 +16,18 @@ dotnet build                      # build the solution (TaskSummary.slnx)
 dotnet test                       # run Reqnroll/xUnit specs
 dotnet format                     # apply .editorconfig style; CI fails on any diff or warning (`--verify-no-changes`)
 dotnet run --project CLI -- <args>
+dotnet pack CLI -c Release -o artifacts && dotnet tool install --global --add-source ./artifacts TaskSummary.Cli
 ```
 
 In VS Code the same commands are the `build`, `test` and `run-cli` tasks in `.vscode/tasks.json`.
 
 ## Layout
 
-- `CLI/` console app, project `TaskSummary.Cli`.
-- `Specs/` Reqnroll + xUnit project `TaskSummary.Specs`. Feature files in `Specs/Features/`, step definitions in `Specs/Steps/`.
+- `CLI/` the `tsummary` .NET tool, project `TaskSummary.Cli`. Spectre.Console.Cli commands live in `CLI/Commands/`;
+  `TaskSummaryApp.Create(console, store, standardInput)` builds the app for both `Program.cs` and the specs.
+- `Specs/` Reqnroll + xUnit project `TaskSummary.Specs`. Feature files in `Specs/Features/`, step definitions in
+  `Specs/Steps/`. `Specs/Support/CliDriver` runs the app against a Spectre `TestConsole` and a temp config folder.
+- `Docs/help/` Markdown printed by `tsummary help`, embedded in the tool.
 
 ## How we work
 
@@ -42,8 +46,10 @@ In VS Code the same commands are the `build`, `test` and `run-cli` tasks in `.vs
 This repository is public.
 
 - Never write a real key, token, repo-private URL, or personal data into any tracked file, test, fixture, or log.
-- Credentials come only from environment variables: `ANTHROPIC_API_KEY`, `GITHUB_TOKEN` (see `.env.example`).
-  Locally they live in `.env`, which is gitignored.
+- The CLI stores credentials only in the per-user config file written by `tsummary config`
+  (`~/.config/task-summary/config.json`, mode `600`), never inside the repo. Specs use a temp folder instead.
+- Sample tokens in specs are obviously fake (`fake-gh-…`, `fake-ai-…`), never real-looking prefixes like `ghp_`
+  or `sk-ant-`, so secret scanners stay quiet.
 - Do not print secrets or full HTTP headers to the console or logs.
 - Test fixtures use invented data (fake repos, fake users), never copies of real issues.
 - Before suggesting a commit, check `git status` for anything that looks like a secret.

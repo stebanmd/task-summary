@@ -69,3 +69,6 @@ appsettings.*.local.json
 CLAUDE.local.md
 *.user
 .DS_Store
+
+# Reqnroll generated code-behind
+*.feature.cs

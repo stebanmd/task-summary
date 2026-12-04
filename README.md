@@ -24,15 +24,55 @@ backend functions (tool use). It is not meant to become a product.
 | Tests | BDD with [Reqnroll](https://reqnroll.net) + xUnit in `Specs/` |
 | Editor | VS Code (recommended extensions in `.vscode/extensions.json`) |
 
-## Getting started
+## Install
+
+Prerequisite: .NET 10 SDK. From the repo root:
+
+```bash
+dotnet pack CLI -c Release -o artifacts
+dotnet tool install --global --add-source ./artifacts TaskSummary.Cli
+```
+
+To install a newer build, bump `<Version>` in `CLI/TaskSummary.Cli.csproj`, pack again and run
+`dotnet tool update --global --add-source ./artifacts TaskSummary.Cli`. Run `tsummary --version` to check which
+build is installed.
+
+To uninstall:
+
+```bash
+dotnet tool uninstall --global TaskSummary.Cli
+```
+
+This removes the `tsummary` command but keeps your saved tokens. To delete them too, remove the config folder listed
+under [Usage](#usage).
+
+## Usage
+
+| Command | What it does |
+|---|---|
+| `tsummary` | Welcome screen with the configuration status and an interactive menu |
+| `tsummary help` | Shows the help (from [`Docs/help/`](Docs/help/index.md), built into the tool) |
+| `tsummary config gh-token` | Saves your GitHub token |
+| `tsummary config ai-token` | Saves your Anthropic API key |
+| `tsummary --version` (or `-v`) | Shows the installed version |
+
+Run the `config` commands without a value and type the token at the hidden prompt, or pipe it in
+(`gh auth token | tsummary config gh-token`). Passing it as an argument works too, but it then stays in
+your shell history.
+
+Tokens are saved only on your machine, readable by you alone (folder `700`, file `600`):
+
+- macOS / Linux: `~/.config/task-summary/config.json` (or under `$XDG_CONFIG_HOME`)
+- Windows: `%APPDATA%\task-summary\config.json`
+
+## Development
 
 Prerequisites: .NET 10 SDK, VS Code with the recommended extensions, and optionally the GitHub CLI (`gh`).
 
 ```bash
-cp .env.example .env    # then fill in the values (this file is gitignored)
 dotnet build
 dotnet test
-dotnet run --project CLI
+dotnet run --project CLI -- config gh-token
 ```
 
 In VS Code:
@@ -44,7 +84,7 @@ In VS Code:
 | Run the CLI | `Cmd+Shift+P` → **Tasks: Run Task** → **run-cli** (prompts for arguments) |
 | Debug the CLI | F5 with the **CLI** launch configuration (loads `.env`) |
 
-The `run-cli` task does not load `.env`; export the variables in your shell or use F5 when the CLI needs credentials.
+The CLI reads tokens from the config file above, so `run-cli` and F5 both use what `tsummary config` saved.
 
 ### Continuous integration
 
@@ -53,19 +93,21 @@ Run `dotnet format` before pushing to fix formatting locally.
 
 ### Credentials
 
-| Variable | What it is | Where to get it |
+| Token | Save it with | Where to get it |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Claude API key | [Claude Console](https://platform.claude.com), under API keys. A claude.ai Pro/Max subscription does **not** grant API access. |
-| `GITHUB_TOKEN` | GitHub token | A [fine-grained personal access token](https://github.com/settings/personal-access-tokens) scoped to the test repo only, or `gh auth token`. |
+| Anthropic API key | `tsummary config ai-token` | [Claude Console](https://platform.claude.com), under API keys. A claude.ai Pro/Max subscription does **not** grant API access. |
+| GitHub token | `tsummary config gh-token` | A [fine-grained personal access token](https://github.com/settings/personal-access-tokens) scoped to the test repo only, or `gh auth token`. |
 
-Never commit real values. Only `.env.example` (with empty values) is tracked.
+Never commit real values. `.env` (gitignored, template in `.env.example`) is only for F5 debugging; the CLI does
+not read it yet.
 
 ## Project layout
 
 ```
-CLI/      TaskSummary.Cli: console app (entry point)
-Specs/    TaskSummary.Specs: Reqnroll feature files and step definitions
-.vscode/  build, test and debug setup
+CLI/              TaskSummary.Cli: the tsummary tool (Spectre.Console.Cli commands in CLI/Commands/)
+Specs/            TaskSummary.Specs: Reqnroll feature files and step definitions
+Docs/help/        help shown by `tsummary help`, embedded in the tool
+.vscode/          build, test and debug setup
 ```
 
 ## License
