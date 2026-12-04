@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore TaskSummary.slnx
+
+      - name: Check formatting
+        run: dotnet format TaskSummary.slnx --no-restore --verify-no-changes
+
+      - name: Build
+        run: dotnet build TaskSummary.slnx --no-restore --configuration Release -warnaserror
+
+      - name: Test
+        run: dotnet test TaskSummary.slnx --no-build --configuration Release

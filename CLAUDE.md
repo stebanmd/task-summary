@@ -14,6 +14,7 @@ over production patterns (no microservices, no DI frameworks, no database unless
 ```bash
 dotnet build                      # build the solution (TaskSummary.slnx)
 dotnet test                       # run Reqnroll/xUnit specs
+dotnet format                     # apply .editorconfig style; CI fails on any diff or warning (`--verify-no-changes`)
 dotnet run --project CLI -- <args>
 ```
 
@@ -31,7 +32,7 @@ In VS Code the same commands are the `build`, `test` and `run-cli` tasks in `.vs
 - **No real network in specs.** GitHub and Claude are reached through small interfaces so specs can use fakes.
   Calls to the real APIs cost money and are only made when running the CLI by hand.
 - **Claude integration**: use the official `Anthropic` NuGet package (`AnthropicClient`), never raw HTTP or
-  third-party wrappers. Default model `claude-sonnet`. Backend actions are exposed to Claude as tools
+  third-party wrappers. Default model `claude-sonnet-5-5`. Backend actions are exposed to Claude as tools
   (Messages API tool use); the tool handlers live in our code and validate every input before acting on GitHub.
 - **Git**: Claude never runs `git add`, `git commit` or `git push`. Suggest a Conventional Commits message
   (`feat:`, `fix:`, `chore:`, `docs:`, `test:`) instead and let the owner commit.
