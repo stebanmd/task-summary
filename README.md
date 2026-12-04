@@ -46,6 +46,11 @@ In VS Code:
 
 The `run-cli` task does not load `.env`; export the variables in your shell or use F5 when the CLI needs credentials.
 
+### Continuous integration
+
+Every pull request to `main` runs `.github/workflows/ci.yml`: format check, build (warnings as errors) and tests.
+Run `dotnet format` before pushing to fix formatting locally.
+
 ### Credentials
 
 | Variable | What it is | Where to get it |
