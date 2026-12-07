@@ -65,10 +65,14 @@ public sealed class InteractiveCommand(IAnsiConsole console, ConfigStore store) 
             .AddColumn("Setting")
             .AddColumn("Status")
             .AddRow(TokenKind.GitHub.Label(), StatusMarkup(config.GitHubToken))
-            .AddRow(TokenKind.Ai.Label(), StatusMarkup(config.AnthropicApiKey));
+            .AddRow(TokenKind.Ai.Label(), StatusMarkup(config.AnthropicApiKey))
+            .AddRow("Current repository", RepositoryMarkup(config));
         console.Write(table);
     }
 
     private static string StatusMarkup(string? token) =>
         string.IsNullOrEmpty(token) ? "[yellow]not set[/]" : "[green]set[/]";
+
+    private static string RepositoryMarkup(UserConfig config) =>
+        config.DescribeRepository() is { } repository ? $"[green]{Markup.Escape(repository)}[/]" : "[yellow]not set[/]";
 }

@@ -93,6 +93,7 @@ public sealed partial class CliSteps(CliDriver cli, IUnitTestRuntimeProvider run
         Assert.Equal(typeof(TaskSummaryApp).Assembly.GetName().Version!.ToString(3), cli.Output.Trim());
 
     [Then("the output shows {string} as {string}")]
+    [Then("the status table shows {string} as {string}")]
     public void ThenTheOutputShowsAs(string setting, string status)
     {
         var row = cli.Output.Split('\n').LastOrDefault(line => line.Contains(setting));

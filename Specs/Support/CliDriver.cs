@@ -21,13 +21,15 @@ public sealed class CliDriver : IDisposable
 
     public ConfigStore Store { get; }
 
+    public FakeGitHub GitHub { get; } = new();
+
     public int ExitCode { get; private set; }
 
     public string Output => Console.Output;
 
     public void Run(params string[] args)
     {
-        ExitCode = TaskSummaryApp.Create(Console, Store, _standardInput).Run(args);
+        ExitCode = TaskSummaryApp.Create(Console, Store, _standardInput, _ => GitHub).Run(args);
     }
 
     public void PipeIntoStandardInput(string text) => _standardInput = new StringReader(text + Environment.NewLine);

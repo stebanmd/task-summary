@@ -54,6 +54,7 @@ under [Usage](#usage).
 | `tsummary help` | Shows the help (from [`Docs/help/`](Docs/help/index.md), built into the tool) |
 | `tsummary config gh-token` | Saves your GitHub token |
 | `tsummary config ai-token` | Saves your Anthropic API key |
+| `tsummary config repo [owner/repo] [--project <number\|name>]` | Chooses the current repository and the project linked to it |
 | `tsummary --version` (or `-v`) | Shows the installed version |
 
 Run the `config` commands without a value and type the token at the hidden prompt, or pipe it in

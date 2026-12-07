@@ -10,3 +10,8 @@ Feature: Help
   Scenario: The usage line shows the command to type
     When I run "tsummary --help"
     Then the output contains "tsummary ["
+
+  Scenario: Help shows the repository command
+    When I run "tsummary help"
+    Then the output contains "tsummary config repo"
+    And the output contains "--project"
