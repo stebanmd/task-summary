@@ -103,7 +103,12 @@ public sealed class RepositorySteps(CliDriver cli)
     }
 
     [Then("no current repository is saved")]
-    public void ThenNoCurrentRepositoryIsSaved() => Assert.Null(cli.Store.Load().Repository);
+    public void ThenNoCurrentRepositoryIsSaved()
+    {
+        var config = cli.Store.Load();
+        Assert.Null(config.Repository);
+        Assert.Null(config.Project);
+    }
 
     [Then("the picker lists {string} then {string}")]
     public void ThenThePickerListsThen(string first, string second) => AssertListedInOrder(first, second);

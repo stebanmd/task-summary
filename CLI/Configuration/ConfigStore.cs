@@ -60,6 +60,8 @@ public sealed class ConfigStore(string directory)
         File.Move(temporaryPath, FilePath, overwrite: true);
     }
 
+    public void Delete() => File.Delete(FilePath);
+
     [UnsupportedOSPlatform("windows")]
     private void WriteOwnerOnly(string path, string json)
     {

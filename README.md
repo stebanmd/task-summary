@@ -50,11 +50,14 @@ under [Usage](#usage).
 
 | Command | What it does |
 |---|---|
-| `tsummary` | Welcome screen with the configuration status and an interactive menu |
+| `tsummary` | Welcome screen with the version and the configuration status |
 | `tsummary help` | Shows the help (from [`Docs/help/`](Docs/help/index.md), built into the tool) |
+| `tsummary status` | Shows the configuration status |
 | `tsummary config gh-token` | Saves your GitHub token |
 | `tsummary config ai-token` | Saves your Anthropic API key |
 | `tsummary config repo [owner/repo] [--project <number\|name>]` | Chooses the current repository and the project linked to it |
+| `tsummary config gh-token\|ai-token\|repo --reset` | Removes that one setting |
+| `tsummary config --reset` | Removes all settings, after a confirmation |
 | `tsummary --version` (or `-v`) | Shows the installed version |
 
 Run the `config` commands without a value and type the token at the hidden prompt, or pipe it in

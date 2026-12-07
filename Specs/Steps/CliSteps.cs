@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 using Reqnroll;
 using Reqnroll.UnitTestProvider;
 using TaskSummary.Cli;
-using TaskSummary.Cli.Commands;
 using TaskSummary.Cli.Configuration;
 using TaskSummary.Specs.Support;
 
@@ -29,19 +28,6 @@ public sealed partial class CliSteps(CliDriver cli, IUnitTestRuntimeProvider run
 
     [Given("I will type {string}")]
     public void GivenIWillType(string text) => cli.QueueTypedText(text);
-
-    [Given("I will choose {string} from the menu")]
-    public void GivenIWillChooseFromTheMenu(string choice)
-    {
-        var position = InteractiveCommand.MenuChoices.ToList().IndexOf(choice);
-        Assert.True(position >= 0, $"'{choice}' is not a menu choice.");
-        for (var step = 0; step < position; step++)
-        {
-            cli.QueueKey(ConsoleKey.DownArrow);
-        }
-
-        cli.QueueKey(ConsoleKey.Enter);
-    }
 
     [Given("the saved GitHub token is {string}")]
     public void GivenTheSavedGitHubTokenIs(string token) =>
@@ -92,6 +78,10 @@ public sealed partial class CliSteps(CliDriver cli, IUnitTestRuntimeProvider run
     public void ThenTheOutputIsTheToolVersion() =>
         Assert.Equal(typeof(TaskSummaryApp).Assembly.GetName().Version!.ToString(3), cli.Output.Trim());
 
+    [Then("the output contains the tool version")]
+    public void ThenTheOutputContainsTheToolVersion() =>
+        Assert.Contains(typeof(TaskSummaryApp).Assembly.GetName().Version!.ToString(3), cli.Output);
+
     [Then("the output shows {string} as {string}")]
     [Then("the status table shows {string} as {string}")]
     public void ThenTheOutputShowsAs(string setting, string status)
@@ -119,6 +109,9 @@ public sealed partial class CliSteps(CliDriver cli, IUnitTestRuntimeProvider run
 
     [Then("no GitHub token is saved")]
     public void ThenNoGitHubTokenIsSaved() => Assert.Null(cli.Store.Load().GitHubToken);
+
+    [Then("no AI token is saved")]
+    public void ThenNoAiTokenIsSaved() => Assert.Null(cli.Store.Load().AnthropicApiKey);
 
     [Then("the config file still contains {string}")]
     public void ThenTheConfigFileStillContains(string content) =>

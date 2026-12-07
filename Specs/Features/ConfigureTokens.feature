@@ -15,6 +15,7 @@ Feature: Configure tokens
     Then the exit code is 0
     And the saved AI token is "fake-ai-222"
     And the output does not contain "fake-ai-222"
+    And the output contains "Press Ctrl+C to cancel and keep the saved token"
 
   Scenario: Surrounding whitespace is trimmed
     When I run tsummary with arguments "config", "gh-token", "  fake-gh-333 "
@@ -51,6 +52,7 @@ Feature: Configure tokens
     Then the exit code is 0
     And the saved GitHub token is "fake-gh-piped"
     And the output does not contain "fake-gh-piped"
+    And the output does not contain "Ctrl+C"
 
   Scenario: A mistyped command does not show the token
     When I run "tsummary config gh-tokn fake-gh-typo"

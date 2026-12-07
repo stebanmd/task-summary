@@ -9,9 +9,12 @@ namespace TaskSummary.Cli;
 
 public static class TaskSummaryApp
 {
+    public static string Version { get; } =
+        typeof(TaskSummaryApp).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+
     public static ICommandApp Create(IAnsiConsole console, ConfigStore store, TextReader standardInput, Func<string, IGitHubClient> connectGitHub)
     {
-        var app = new CommandApp<InteractiveCommand>();
+        var app = new CommandApp<WelcomeCommand>();
         app.Configure(config =>
         {
             config.ConfigureConsole(console);
@@ -21,21 +24,23 @@ public static class TaskSummaryApp
                 console.MarkupLineInterpolated($"[red]{error.Message}[/]");
                 return 1;
             });
-            config.SetApplicationVersion(typeof(TaskSummaryApp).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
+            config.SetApplicationVersion(Version);
             config.Settings.Registrar.RegisterInstance(store);
             config.Settings.Registrar.RegisterInstance<TextReader>(standardInput);
             config.Settings.Registrar.RegisterInstance(connectGitHub);
             config.AddCommand<HelpCommand>("help").WithDescription("Show the Task Summary help.");
+            config.AddCommand<StatusCommand>("status").WithDescription("Show what is configured.");
             config.AddBranch("config", branch =>
             {
-                branch.SetDescription("Save the tokens and the repository Task Summary works with.");
+                branch.SetDescription("Save or remove the tokens and the repository Task Summary works with.");
+                branch.SetDefaultCommand<ResetConfigCommand>();
                 branch.AddCommand<SetTokenCommand>(SetTokenCommand.GitHubTokenCommandName)
-                    .WithDescription("Save your GitHub token.");
+                    .WithDescription("Save or remove your GitHub token.");
                 branch.AddCommand<SetTokenCommand>(SetTokenCommand.AiTokenCommandName)
-                    .WithDescription("Save your Anthropic API key.");
+                    .WithDescription("Save or remove your Anthropic API key.");
                 branch.AddCommand<SetRepositoryCommand>("repo")
                     .WithAlias("repository")
-                    .WithDescription("Choose the current repository and the project linked to it.");
+                    .WithDescription("Choose or remove the current repository and the project linked to it.");
             });
         });
         return app;

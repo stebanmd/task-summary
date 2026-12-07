@@ -6,6 +6,7 @@ Feature: Help
     Then the exit code is 0
     And the output contains "tsummary config gh-token"
     And the output contains "tsummary config ai-token"
+    And the output contains "tsummary status"
 
   Scenario: The usage line shows the command to type
     When I run "tsummary --help"
