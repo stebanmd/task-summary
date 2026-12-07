@@ -1,13 +1,20 @@
 Feature: Welcome
-  Running tsummary without arguments greets the user, shows what is configured
-  and, in an interactive terminal, offers a menu to configure it.
+  Running tsummary without arguments shows the tool name and version, what is configured,
+  and how to see the commands. It never prompts.
 
-  Scenario: Welcome with nothing configured, non-interactive terminal
+  Scenario: Welcome with nothing configured
     When I run "tsummary"
     Then the exit code is 0
     And the output contains "Welcome to Task Summary"
+    And the output contains the tool version
     And the output shows "GitHub token" as "not set"
     And the output shows "AI token" as "not set"
+    And the output contains "tsummary help"
+
+  Scenario: The welcome screen does not prompt in an interactive terminal
+    Given the terminal is interactive
+    When I run "tsummary"
+    Then the exit code is 0
     And the output contains "tsummary help"
 
   Scenario: Status shows a saved token as set without revealing it
@@ -15,23 +22,6 @@ Feature: Welcome
     When I run "tsummary"
     Then the output shows "GitHub token" as "set"
     And the output does not contain "fake-gh-999"
-
-  Scenario: Set the GitHub token from the menu
-    Given the terminal is interactive
-    And I will choose "Set GitHub token" from the menu
-    And I will type "fake-gh-menu"
-    And I will choose "Exit" from the menu
-    When I run "tsummary"
-    Then the exit code is 0
-    And the saved GitHub token is "fake-gh-menu"
-    And the output does not contain "fake-gh-menu"
-
-  Scenario: Show help from the menu
-    Given the terminal is interactive
-    And I will choose "Show help" from the menu
-    And I will choose "Exit" from the menu
-    When I run "tsummary"
-    Then the output contains "tsummary config gh-token"
 
   Scenario Outline: The welcome screen shows the current repository
     Given the config has <saved>

@@ -20,10 +20,26 @@ public sealed class SetRepositoryCommand(IAnsiConsole console, ConfigStore store
         [CommandOption("--project <PROJECT>")]
         [Description("The number or title of a project linked to the repository.")]
         public string? Project { get; init; }
+
+        [CommandOption("--reset")]
+        [Description("Remove the saved repository and project.")]
+        public bool Reset { get; init; }
+
+        public override ValidationResult Validate() =>
+            (Repository is not null || Project is not null) && Reset
+                ? ValidationResult.Error("Pass either a repository or --reset, not both.")
+                : ValidationResult.Success();
     }
 
     public override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
+        if (settings.Reset)
+        {
+            store.Save(store.Load() with { Repository = null, Project = null });
+            console.MarkupLine("[green]Current repository removed.[/]");
+            return 0;
+        }
+
         var interactive = console.Profile.Capabilities.Interactive;
         if (settings.Repository is null && (settings.Project is not null || !interactive))
         {

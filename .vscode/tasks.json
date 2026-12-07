@@ -13,7 +13,7 @@
       "label": "test",
       "type": "process",
       "command": "dotnet",
-      "args": ["test", "${workspaceFolder}/TaskSummary.slnx"],
+      "args": ["test", "${workspaceFolder}/TaskSummary.slnx", "--logger", "console;verbosity=detailed"],
       "problemMatcher": "$msCompile",
       "group": { "kind": "test", "isDefault": true }
     },

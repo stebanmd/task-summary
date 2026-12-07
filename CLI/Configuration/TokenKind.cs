@@ -15,7 +15,7 @@ public static class TokenKindExtensions
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
-    public static UserConfig WithValue(this TokenKind kind, UserConfig config, string value) => kind switch
+    public static UserConfig WithValue(this TokenKind kind, UserConfig config, string? value) => kind switch
     {
         TokenKind.GitHub => config with { GitHubToken = value },
         TokenKind.Ai => config with { AnthropicApiKey = value },

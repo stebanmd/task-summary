@@ -4,12 +4,20 @@ Task Summary connects your GitHub issues to Claude: it drafts details for title-
 
 ## Commands
 
-    tsummary                      Welcome screen with an interactive menu
+    tsummary                      Show the version and what is configured
     tsummary help                 Show this help
+    tsummary status               Show what is configured
     tsummary config gh-token      Save your GitHub token
     tsummary config ai-token      Save your Anthropic API key
     tsummary config repo [owner/repo] [--project <number|name>]
                                   Choose the current repository and its project
+    tsummary config gh-token --reset
+                                  Remove your GitHub token
+    tsummary config ai-token --reset
+                                  Remove your Anthropic API key
+    tsummary config repo --reset
+                                  Remove the current repository and its project
+    tsummary config --reset       Remove all settings (asks for confirmation)
     tsummary --version            Show the installed version (also -v)
 
 ## Saving tokens
@@ -31,6 +39,14 @@ can read, the one Task Summary works on, then one of the open projects linked to
 In scripts, pass it instead: `tsummary config repo owner/repo --project <number|name>`. The project is
 matched by its number, or by its exact title ignoring case. Without `--project`, a non-interactive run
 saves the repository with no project.
+
+## Removing settings
+
+Add `--reset` to a `config` command to remove what it saved: `tsummary config gh-token --reset`,
+`tsummary config ai-token --reset` or `tsummary config repo --reset`. The other settings are kept.
+
+`tsummary config --reset` removes everything, after you answer `y` to the confirmation. In scripts, pipe
+the answer in: `echo y | tsummary config --reset`. It also clears a config file that is no longer valid JSON.
 
 Get a GitHub token at https://github.com/settings/personal-access-tokens and an Anthropic API key
 at https://platform.claude.com (a claude.ai subscription does not include API access).

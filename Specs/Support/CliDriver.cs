@@ -38,8 +38,6 @@ public sealed class CliDriver : IDisposable
 
     public void QueueTypedText(string text) => Console.Input.PushTextWithEnter(text);
 
-    public void QueueKey(ConsoleKey key) => Console.Input.PushKey(key);
-
     public void SetEnvironmentVariable(string name, string value)
     {
         _originalEnvironment.TryAdd(name, Environment.GetEnvironmentVariable(name));
