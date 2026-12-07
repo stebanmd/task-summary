@@ -74,10 +74,17 @@ Tokens are saved only on your machine, readable by you alone (folder `700`, file
 Prerequisites: .NET 10 SDK, VS Code with the recommended extensions, and optionally the GitHub CLI (`gh`).
 
 ```bash
+cp .env.example .env
 dotnet build
 dotnet test
 dotnet run --project CLI -- config gh-token
 ```
+
+`.env` holds the Claude settings: `TSUMMARY_CLAUDE_MODEL`, `TSUMMARY_CLAUDE_EFFORT` (`low`, `medium`, `high`, `xhigh`
+or `max`) and `TSUMMARY_CLAUDE_MAX_TOKENS`. The values in `.env.example` are built into the tool as defaults, so an
+installed `tsummary` works from any folder. To change one, set it in a `.env` in the folder the CLI runs in, or as an
+environment variable, which takes precedence over both. An invalid value stops the CLI with a message naming the
+variable.
 
 In VS Code:
 
@@ -102,8 +109,7 @@ Run `dotnet format` before pushing to fix formatting locally.
 | Anthropic API key | `tsummary config ai-token` | [Claude Console](https://platform.claude.com), under API keys. A claude.ai Pro/Max subscription does **not** grant API access. |
 | GitHub token | `tsummary config gh-token` | A [fine-grained personal access token](https://github.com/settings/personal-access-tokens) scoped to the test repo only, or `gh auth token`. |
 
-Never commit real values. `.env` (gitignored, template in `.env.example`) is only for F5 debugging; the CLI does
-not read it yet.
+Never commit real values: `.env` is gitignored, and only the template `.env.example` is tracked.
 
 ## Project layout
 

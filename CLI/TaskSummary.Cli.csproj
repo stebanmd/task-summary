@@ -13,11 +13,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.17.0" />
     <PackageReference Include="Spectre.Console.Cli" Version="0.57.2" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="../Docs/help/*.md" LogicalName="help/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../.env.example" LogicalName="defaults.env" />
   </ItemGroup>
 
 </Project>
