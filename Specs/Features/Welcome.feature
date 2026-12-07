@@ -32,3 +32,14 @@ Feature: Welcome
     And I will choose "Exit" from the menu
     When I run "tsummary"
     Then the output contains "tsummary config gh-token"
+
+  Scenario Outline: The welcome screen shows the current repository
+    Given the config has <saved>
+    When I run "tsummary"
+    Then the status table shows "Current repository" as "<shown>"
+
+    Examples:
+      | saved                              | shown                   |
+      | acme/web with project "Roadmap" #3 | acme/web · Roadmap (#3) |
+      | acme/web with no project           | acme/web                |
+      | no current repository              | not set                 |
