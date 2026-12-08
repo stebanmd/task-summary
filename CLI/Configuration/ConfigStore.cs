@@ -3,12 +3,14 @@ using System.Text.Json;
 
 namespace TaskSummary.Cli.Configuration;
 
-public sealed class ConfigStore(string directory)
+public sealed class ConfigStore(string directory, Func<string, string?>? readEnvironment = null)
 {
     private const UnixFileMode OwnerOnlyFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
     private const UnixFileMode OwnerOnlyFolder = OwnerOnlyFile | UnixFileMode.UserExecute;
 
     private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+
+    private readonly Func<string, string?> _readEnvironment = readEnvironment ?? Environment.GetEnvironmentVariable;
 
     public string FilePath { get; } = Path.Combine(directory, "config.json");
 
@@ -42,6 +44,11 @@ public sealed class ConfigStore(string directory)
             throw new InvalidDataException($"The config file {FilePath} is not valid JSON. Fix it or delete it, then try again.");
         }
     }
+
+    public string? EnvironmentToken(TokenKind kind) =>
+        _readEnvironment(kind.EnvironmentVariable())?.Trim() is { Length: > 0 } token ? token : null;
+
+    public string? Token(TokenKind kind, UserConfig saved) => EnvironmentToken(kind) ?? kind.SavedValue(saved);
 
     public void Save(UserConfig config)
     {

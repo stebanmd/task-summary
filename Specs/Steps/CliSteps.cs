@@ -57,6 +57,9 @@ public sealed partial class CliSteps(CliDriver cli, IUnitTestRuntimeProvider run
     [Given("XDG_CONFIG_HOME is {string}")]
     public void GivenXdgConfigHomeIs(string path) => cli.SetEnvironmentVariable("XDG_CONFIG_HOME", path);
 
+    [Given(@"^(TSUMMARY_\w+) is ""(.*)""$")]
+    public void GivenTheTsummaryVariableIs(string name, string value) => cli.FakeEnvironment[name] = value;
+
     [When("I run {string}")]
     public void WhenIRun(string commandLine) =>
         cli.Run(commandLine.Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(1).ToArray());

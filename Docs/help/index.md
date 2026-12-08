@@ -31,6 +31,10 @@ Tokens are saved only on your machine, readable by you alone:
 - macOS / Linux: `~/.config/task-summary/config.json` (or under `$XDG_CONFIG_HOME`)
 - Windows: `%APPDATA%\task-summary\config.json`
 
+`TSUMMARY_GITHUB_TOKEN` and `TSUMMARY_ANTHROPIC_API_KEY` take precedence over the saved tokens and are never
+written to the config file, so a CI job can run Task Summary without one. `tsummary status` shows which variable
+sets a token.
+
 ## Choosing the current repository
 
 Run `tsummary config repo` (or `tsummary config repository`) to pick, from the repositories your GitHub token

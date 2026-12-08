@@ -119,9 +119,16 @@ public sealed class RepositorySteps(CliDriver cli)
     [Then("the picker does not list {string}")]
     public void ThenThePickerDoesNotList(string choice) => Assert.DoesNotContain(choice, cli.Output);
 
+    [Then("GitHub was called with the token {string}")]
+    public void ThenGitHubWasCalledWithTheToken(string token) => Assert.Equal(token, cli.GitHub.ConnectedToken);
+
     private void AddRepository(string repository, bool archived, DateTimeOffset? pushedAt)
     {
-        GivenAGitHubTokenIsSaved();
+        if (cli.Store.EnvironmentToken(TokenKind.GitHub) is null)
+        {
+            GivenAGitHubTokenIsSaved();
+        }
+
         cli.GitHub.Repositories.Add(new GitHubRepository(repository, archived, pushedAt));
     }
 

@@ -69,6 +69,10 @@ Tokens are saved only on your machine, readable by you alone (folder `700`, file
 - macOS / Linux: `~/.config/task-summary/config.json` (or under `$XDG_CONFIG_HOME`)
 - Windows: `%APPDATA%\task-summary\config.json`
 
+`TSUMMARY_GITHUB_TOKEN` and `TSUMMARY_ANTHROPIC_API_KEY` take precedence over the saved tokens and are never
+written to the config file, so a CI job can run Task Summary without one. `tsummary status` shows which variable
+sets a token.
+
 ## Development
 
 Prerequisites: .NET 10 SDK, VS Code with the recommended extensions, and optionally the GitHub CLI (`gh`).

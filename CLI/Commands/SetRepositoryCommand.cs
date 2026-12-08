@@ -52,12 +52,13 @@ public sealed class SetRepositoryCommand(IAnsiConsole console, ConfigStore store
         }
 
         var config = store.Load();
-        if (string.IsNullOrEmpty(config.GitHubToken))
+        var gitHubToken = store.Token(TokenKind.GitHub, config);
+        if (string.IsNullOrEmpty(gitHubToken))
         {
             throw new TaskSummaryException("Missing GitHub token.");
         }
 
-        var gitHub = connectGitHub(config.GitHubToken);
+        var gitHub = connectGitHub(gitHubToken);
         var repository = settings.Repository is null
             ? await PickRepositoryAsync(gitHub, cancellationToken)
             : (await gitHub.GetRepositoryAsync(settings.Repository, cancellationToken)).FullName;

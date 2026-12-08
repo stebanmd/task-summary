@@ -2,6 +2,7 @@ using Anthropic.Models.Beta.Messages;
 using Reqnroll;
 using TaskSummary.Cli;
 using TaskSummary.Cli.Claude;
+using TaskSummary.Cli.Configuration;
 using TaskSummary.Specs.Support;
 
 namespace TaskSummary.Specs.Steps;
@@ -47,7 +48,7 @@ public sealed class ClaudeSteps(CliDriver cli)
     {
         try
         {
-            _reply = await ClaudeClient.Connect(cli.Store.Load().AnthropicApiKey, _settings, _anthropic).AskAsync(prompt, CancellationToken.None);
+            _reply = await ClaudeClient.Connect(cli.Store.Token(TokenKind.Ai, cli.Store.Load()), _settings, _anthropic).AskAsync(prompt, CancellationToken.None);
         }
         catch (TaskSummaryException error)
         {
