@@ -12,7 +12,7 @@ public sealed class WelcomeCommand(IAnsiConsole console, ConfigStore store) : Co
         console.MarkupLineInterpolated($"[bold]Welcome to Task Summary![/] [grey]v{TaskSummaryApp.Version}[/]");
         console.MarkupLine("Turn title-only GitHub tasks into detailed, estimated ones with Claude.");
         console.WriteLine();
-        StatusCommand.Write(console, store.Load());
+        StatusCommand.Write(console, store);
         console.MarkupLine("Run [bold]tsummary help[/] to see the commands.");
         return 0;
     }

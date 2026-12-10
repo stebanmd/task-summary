@@ -56,7 +56,8 @@ under [Usage](#usage).
 | `tsummary config gh-token` | Saves your GitHub token |
 | `tsummary config ai-token` | Saves your Anthropic API key |
 | `tsummary config repo [owner/repo] [--project <number\|name>]` | Chooses the current repository and the project linked to it |
-| `tsummary config gh-token\|ai-token\|repo --reset` | Removes that one setting |
+| `tsummary config model\|effort\|max-tokens <value>` | Chooses the Claude model, effort (`low` to `max`) or max tokens |
+| `tsummary config gh-token\|ai-token\|repo\|model\|effort\|max-tokens --reset` | Removes that one setting |
 | `tsummary config --reset` | Removes all settings, after a confirmation |
 | `tsummary --version` (or `-v`) | Shows the installed version |
 
@@ -69,22 +70,20 @@ Tokens are saved only on your machine, readable by you alone (folder `700`, file
 - macOS / Linux: `~/.config/task-summary/config.json` (or under `$XDG_CONFIG_HOME`)
 - Windows: `%APPDATA%\task-summary\config.json`
 
+`TSUMMARY_GITHUB_TOKEN` and `TSUMMARY_ANTHROPIC_API_KEY` take precedence over the saved tokens and are never
+written to the config file, so a CI job can run Task Summary without one. The same goes for the Claude settings with `TSUMMARY_CLAUDE_MODEL`,
+`TSUMMARY_CLAUDE_EFFORT` and `TSUMMARY_CLAUDE_MAX_TOKENS`, which otherwise fall back to the saved value, then to the
+built-in default. `tsummary status` shows where each value comes from.
+
 ## Development
 
 Prerequisites: .NET 10 SDK, VS Code with the recommended extensions, and optionally the GitHub CLI (`gh`).
 
 ```bash
-cp .env.example .env
 dotnet build
 dotnet test
 dotnet run --project CLI -- config gh-token
 ```
-
-`.env` holds the Claude settings: `TSUMMARY_CLAUDE_MODEL`, `TSUMMARY_CLAUDE_EFFORT` (`low`, `medium`, `high`, `xhigh`
-or `max`) and `TSUMMARY_CLAUDE_MAX_TOKENS`. The values in `.env.example` are built into the tool as defaults, so an
-installed `tsummary` works from any folder. To change one, set it in a `.env` in the folder the CLI runs in, or as an
-environment variable, which takes precedence over both. An invalid value stops the CLI with a message naming the
-variable.
 
 In VS Code:
 
@@ -93,9 +92,10 @@ In VS Code:
 | Build | `Cmd+Shift+B` |
 | Run tests | `Cmd+Shift+P` → **Tasks: Run Test Task** |
 | Run the CLI | `Cmd+Shift+P` → **Tasks: Run Task** → **run-cli** (prompts for arguments) |
-| Debug the CLI | F5 with the **CLI** launch configuration (loads `.env`) |
+| Debug the CLI | F5 with the **CLI** launch configuration |
 
-The CLI reads tokens from the config file above, so `run-cli` and F5 both use what `tsummary config` saved.
+The CLI reads tokens and Claude settings from the config file above, so `run-cli` and F5 both use what
+`tsummary config` saved.
 
 ### Continuous integration
 
@@ -109,7 +109,7 @@ Run `dotnet format` before pushing to fix formatting locally.
 | Anthropic API key | `tsummary config ai-token` | [Claude Console](https://platform.claude.com), under API keys. A claude.ai Pro/Max subscription does **not** grant API access. |
 | GitHub token | `tsummary config gh-token` | A [fine-grained personal access token](https://github.com/settings/personal-access-tokens) scoped to the test repo only, or `gh auth token`. |
 
-Never commit real values: `.env` is gitignored, and only the template `.env.example` is tracked.
+Never commit real values: tokens live only in the per-user config file, outside the repository.
 
 ## Project layout
 

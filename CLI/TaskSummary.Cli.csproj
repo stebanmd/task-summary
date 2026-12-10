@@ -19,7 +19,6 @@
 
   <ItemGroup>
     <EmbeddedResource Include="../Docs/help/*.md" LogicalName="help/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="../.env.example" LogicalName="defaults.env" />
   </ItemGroup>
 
 </Project>

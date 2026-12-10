@@ -32,7 +32,7 @@ public static class TaskSummaryApp
             config.AddCommand<StatusCommand>("status").WithDescription("Show what is configured.");
             config.AddBranch("config", branch =>
             {
-                branch.SetDescription("Save or remove the tokens and the repository Task Summary works with.");
+                branch.SetDescription("Save or remove the tokens, the repository and the Claude settings Task Summary works with.");
                 branch.SetDefaultCommand<ResetConfigCommand>();
                 branch.AddCommand<SetTokenCommand>(SetTokenCommand.GitHubTokenCommandName)
                     .WithDescription("Save or remove your GitHub token.");
@@ -41,6 +41,11 @@ public static class TaskSummaryApp
                 branch.AddCommand<SetRepositoryCommand>("repo")
                     .WithAlias("repository")
                     .WithDescription("Choose or remove the current repository and the project linked to it.");
+                foreach (var setting in ClaudeSetting.All)
+                {
+                    branch.AddCommand<SetClaudeSettingCommand>(setting.CommandName)
+                        .WithDescription($"Save or reset the {setting.Label}.");
+                }
             });
         });
         return app;

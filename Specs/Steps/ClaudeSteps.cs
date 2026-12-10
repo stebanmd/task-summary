@@ -1,7 +1,7 @@
-using Anthropic.Models.Beta.Messages;
 using Reqnroll;
 using TaskSummary.Cli;
 using TaskSummary.Cli.Claude;
+using TaskSummary.Cli.Configuration;
 using TaskSummary.Specs.Support;
 
 namespace TaskSummary.Specs.Steps;
@@ -9,8 +9,6 @@ namespace TaskSummary.Specs.Steps;
 [Binding]
 public sealed class ClaudeSteps(CliDriver cli)
 {
-    private static readonly ClaudeSettings _settings = new("claude-sonnet-5-5", Effort.High, 16000);
-
     private readonly FakeAnthropicApi _anthropic = new();
 
     private string? _reply;
@@ -47,7 +45,8 @@ public sealed class ClaudeSteps(CliDriver cli)
     {
         try
         {
-            _reply = await ClaudeClient.Connect(cli.Store.Load().AnthropicApiKey, _settings, _anthropic).AskAsync(prompt, CancellationToken.None);
+            _reply = await ClaudeClient.Connect(cli.Store.Token(TokenKind.Ai, cli.Store.Load()), ClaudeSettings.Load(cli.Store), _anthropic)
+                .AskAsync(prompt, CancellationToken.None);
         }
         catch (TaskSummaryException error)
         {
@@ -71,6 +70,15 @@ public sealed class ClaudeSteps(CliDriver cli)
         var message = Assert.Single(request.Body.GetProperty("messages").EnumerateArray());
         Assert.Equal("user", message.GetProperty("role").GetString());
         Assert.Equal(prompt, message.GetProperty("content").GetString());
+    }
+
+    [Then("the request used the model {string}, the effort {string} and max tokens {long}")]
+    public void ThenTheRequestUsedTheSettings(string model, string effort, long maxTokens)
+    {
+        var body = Assert.Single(_anthropic.Requests).Body;
+        Assert.Equal(model, body.GetProperty("model").GetString());
+        Assert.Equal(effort, body.GetProperty("output_config").GetProperty("effort").GetString());
+        Assert.Equal(maxTokens, body.GetProperty("max_tokens").GetInt64());
     }
 
     [Then("the request asked for the server-side fallback {string}")]

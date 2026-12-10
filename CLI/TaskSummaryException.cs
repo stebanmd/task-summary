@@ -16,8 +16,8 @@ public sealed class TaskSummaryException(string message) : Exception(message)
 
     public static TaskSummaryException ClaudeDeclined() => new("Claude declined this request.");
 
-    public static TaskSummaryException UnknownClaudeModel(string model) => new($"Claude does not know the model \"{model}\". Check TSUMMARY_CLAUDE_MODEL.");
+    public static TaskSummaryException UnknownClaudeModel(string model) => new($"Claude does not know the model \"{model}\". Change it with tsummary config model.");
 
     public static TaskSummaryException ClaudeRejectedSettings() =>
-        new("Claude rejected the request. Check TSUMMARY_CLAUDE_MODEL, TSUMMARY_CLAUDE_EFFORT and TSUMMARY_CLAUDE_MAX_TOKENS.");
+        new("Claude rejected the request. Check the Claude settings shown by tsummary status.");
 }

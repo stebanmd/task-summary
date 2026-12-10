@@ -3,12 +3,14 @@ using System.Text.Json;
 
 namespace TaskSummary.Cli.Configuration;
 
-public sealed class ConfigStore(string directory)
+public sealed class ConfigStore(string directory, Func<string, string?>? readEnvironment = null)
 {
     private const UnixFileMode OwnerOnlyFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
     private const UnixFileMode OwnerOnlyFolder = OwnerOnlyFile | UnixFileMode.UserExecute;
 
     private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+
+    private readonly Func<string, string?> _readEnvironment = readEnvironment ?? Environment.GetEnvironmentVariable;
 
     public string FilePath { get; } = Path.Combine(directory, "config.json");
 
@@ -43,6 +45,15 @@ public sealed class ConfigStore(string directory)
         }
     }
 
+    public string? EnvironmentValue(string variable) => NonBlank(_readEnvironment(variable));
+
+    public string? EnvironmentToken(TokenKind kind) => EnvironmentValue(kind.EnvironmentVariable());
+
+    public string? Token(TokenKind kind, UserConfig saved) => EnvironmentToken(kind) ?? kind.SavedValue(saved);
+
+    public string ClaudeValue(ClaudeSetting setting, UserConfig saved) =>
+        EnvironmentValue(setting.EnvironmentVariable) ?? NonBlank(setting.SavedValue(saved)) ?? setting.DefaultValue;
+
     public void Save(UserConfig config)
     {
         var json = JsonSerializer.Serialize(config, _jsonOptions);
@@ -61,6 +72,8 @@ public sealed class ConfigStore(string directory)
     }
 
     public void Delete() => File.Delete(FilePath);
+
+    private static string? NonBlank(string? value) => value?.Trim() is { Length: > 0 } trimmed ? trimmed : null;
 
     [UnsupportedOSPlatform("windows")]
     private void WriteOwnerOnly(string path, string json)

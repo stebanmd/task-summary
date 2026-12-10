@@ -1,41 +1,29 @@
+using System.Globalization;
 using Anthropic.Models.Beta.Messages;
+using TaskSummary.Cli.Configuration;
 
 namespace TaskSummary.Cli.Claude;
 
 public sealed record ClaudeSettings(string Model, Effort Effort, long MaxTokens)
 {
-    public const string ModelVariable = "TSUMMARY_CLAUDE_MODEL";
-    public const string EffortVariable = "TSUMMARY_CLAUDE_EFFORT";
-    public const string MaxTokensVariable = "TSUMMARY_CLAUDE_MAX_TOKENS";
-
     private static readonly string[] _efforts = ["low", "medium", "high", "xhigh", "max"];
 
-    public static ClaudeSettings FromDotEnv(string dotEnvPath)
+    public static ClaudeSettings Load(ConfigStore store)
     {
-        var file = DotEnv.Read(dotEnvPath);
-        var defaults = DotEnv.ReadDefaults();
-        return Read(name => new[] { Environment.GetEnvironmentVariable(name), file.GetValueOrDefault(name), defaults.GetValueOrDefault(name) }
-            .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)));
+        var saved = store.Load();
+        return Read(setting => store.ClaudeValue(setting, saved));
     }
 
-    public static ClaudeSettings Read(Func<string, string?> lookup)
-    {
-        var model = Required(lookup, ModelVariable);
-        var effort = Required(lookup, EffortVariable);
-        var maxTokens = Required(lookup, MaxTokensVariable);
-        if (!_efforts.Contains(effort))
-        {
-            throw new TaskSummaryException($"{EffortVariable} must be one of: {string.Join(", ", _efforts)}.");
-        }
+    public static ClaudeSettings Read(Func<ClaudeSetting, string> lookup) =>
+        new(lookup(ClaudeSetting.Model), ParseEffort(lookup(ClaudeSetting.Effort)), ParseMaxTokens(lookup(ClaudeSetting.MaxTokens)));
 
-        if (!long.TryParse(maxTokens, System.Globalization.NumberStyles.None, null, out var tokens) || tokens <= 0)
-        {
-            throw new TaskSummaryException($"{MaxTokensVariable} must be a positive whole number.");
-        }
+    private static Effort ParseEffort(string effort) =>
+        _efforts.Contains(effort)
+            ? Enum.Parse<Effort>(effort, ignoreCase: true)
+            : throw new TaskSummaryException($"{ClaudeSetting.Effort.Label} must be one of: {string.Join(", ", _efforts)}.");
 
-        return new ClaudeSettings(model, Enum.Parse<Effort>(effort, ignoreCase: true), tokens);
-    }
-
-    private static string Required(Func<string, string?> lookup, string name) =>
-        lookup(name)?.Trim() is { Length: > 0 } value ? value : throw new TaskSummaryException($"Set {name} in .env.");
+    private static long ParseMaxTokens(string maxTokens) =>
+        long.TryParse(maxTokens, NumberStyles.None, CultureInfo.InvariantCulture, out var tokens) && tokens > 0
+            ? tokens
+            : throw new TaskSummaryException($"{ClaudeSetting.MaxTokens.Label} must be a positive whole number.");
 }

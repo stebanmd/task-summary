@@ -17,6 +17,8 @@ Task Summary connects your GitHub issues to Claude: it drafts details for title-
                                   Remove your Anthropic API key
     tsummary config repo --reset
                                   Remove the current repository and its project
+    tsummary config model|effort|max-tokens <value>
+                                  Choose the Claude model, effort or max tokens
     tsummary config --reset       Remove all settings (asks for confirmation)
     tsummary --version            Show the installed version (also -v)
 
@@ -31,6 +33,10 @@ Tokens are saved only on your machine, readable by you alone:
 - macOS / Linux: `~/.config/task-summary/config.json` (or under `$XDG_CONFIG_HOME`)
 - Windows: `%APPDATA%\task-summary\config.json`
 
+`TSUMMARY_GITHUB_TOKEN` and `TSUMMARY_ANTHROPIC_API_KEY` take precedence over the saved tokens and are never
+written to the config file, so a CI job can run Task Summary without one. `tsummary status` shows which variable
+sets a token.
+
 ## Choosing the current repository
 
 Run `tsummary config repo` (or `tsummary config repository`) to pick, from the repositories your GitHub token
@@ -40,10 +46,21 @@ In scripts, pass it instead: `tsummary config repo owner/repo --project <number|
 matched by its number, or by its exact title ignoring case. Without `--project`, a non-interactive run
 saves the repository with no project.
 
+## Claude settings
+
+    tsummary config model <name>       default claude-sonnet-5-5
+    tsummary config effort <level>     low, medium, high, xhigh or max; default high
+    tsummary config max-tokens <n>     default 16000
+
+They are saved in the same config file as the tokens. Add `--reset` to go back to the default.
+For a one-off run, `TSUMMARY_CLAUDE_MODEL`, `TSUMMARY_CLAUDE_EFFORT` and `TSUMMARY_CLAUDE_MAX_TOKENS` win over the
+saved values. `tsummary status` shows each value and where it comes from.
+
 ## Removing settings
 
 Add `--reset` to a `config` command to remove what it saved: `tsummary config gh-token --reset`,
-`tsummary config ai-token --reset` or `tsummary config repo --reset`. The other settings are kept.
+`tsummary config ai-token --reset`, `tsummary config repo --reset` or `tsummary config model --reset`.
+The other settings are kept.
 
 `tsummary config --reset` removes everything, after you answer `y` to the confirmation. In scripts, pipe
 the answer in: `echo y | tsummary config --reset`. It also clears a config file that is no longer valid JSON.

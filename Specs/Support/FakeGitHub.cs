@@ -11,6 +11,14 @@ public sealed class FakeGitHub : IGitHubClient
 
     public bool RejectsToken { get; set; }
 
+    public string? ConnectedToken { get; private set; }
+
+    public FakeGitHub Connect(string token)
+    {
+        ConnectedToken = token;
+        return this;
+    }
+
     public Task<IReadOnlyList<GitHubRepository>> ListRepositoriesAsync(CancellationToken cancellationToken)
     {
         ThrowIfTokenRejected();

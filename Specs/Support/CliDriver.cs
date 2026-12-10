@@ -14,12 +14,14 @@ public sealed class CliDriver : IDisposable
 
     public CliDriver()
     {
-        Store = new ConfigStore(Path.Combine(_root, "task-summary"));
+        Store = new ConfigStore(Path.Combine(_root, "task-summary"), FakeEnvironment.GetValueOrDefault);
     }
 
     public TestConsole Console { get; } = new();
 
     public ConfigStore Store { get; }
+
+    public Dictionary<string, string> FakeEnvironment { get; } = [];
 
     public FakeGitHub GitHub { get; } = new();
 
@@ -29,7 +31,7 @@ public sealed class CliDriver : IDisposable
 
     public void Run(params string[] args)
     {
-        ExitCode = TaskSummaryApp.Create(Console, Store, _standardInput, _ => GitHub).Run(args);
+        ExitCode = TaskSummaryApp.Create(Console, Store, _standardInput, GitHub.Connect).Run(args);
     }
 
     public void PipeIntoStandardInput(string text) => _standardInput = new StringReader(text + Environment.NewLine);
