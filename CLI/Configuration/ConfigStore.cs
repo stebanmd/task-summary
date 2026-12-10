@@ -45,10 +45,14 @@ public sealed class ConfigStore(string directory, Func<string, string?>? readEnv
         }
     }
 
-    public string? EnvironmentToken(TokenKind kind) =>
-        _readEnvironment(kind.EnvironmentVariable())?.Trim() is { Length: > 0 } token ? token : null;
+    public string? EnvironmentValue(string variable) => NonBlank(_readEnvironment(variable));
+
+    public string? EnvironmentToken(TokenKind kind) => EnvironmentValue(kind.EnvironmentVariable());
 
     public string? Token(TokenKind kind, UserConfig saved) => EnvironmentToken(kind) ?? kind.SavedValue(saved);
+
+    public string ClaudeValue(ClaudeSetting setting, UserConfig saved) =>
+        EnvironmentValue(setting.EnvironmentVariable) ?? NonBlank(setting.SavedValue(saved)) ?? setting.DefaultValue;
 
     public void Save(UserConfig config)
     {
@@ -68,6 +72,8 @@ public sealed class ConfigStore(string directory, Func<string, string?>? readEnv
     }
 
     public void Delete() => File.Delete(FilePath);
+
+    private static string? NonBlank(string? value) => value?.Trim() is { Length: > 0 } trimmed ? trimmed : null;
 
     [UnsupportedOSPlatform("windows")]
     private void WriteOwnerOnly(string path, string json)

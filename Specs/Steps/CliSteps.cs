@@ -37,6 +37,10 @@ public sealed partial class CliSteps(CliDriver cli, IUnitTestRuntimeProvider run
     public void GivenTheSavedAiTokenIs(string token) =>
         cli.Store.Save(cli.Store.Load() with { AnthropicApiKey = token });
 
+    [Given("the saved Claude setting {string} is {string}")]
+    public void GivenTheSavedClaudeSettingIs(string command, string value) =>
+        cli.Store.Save(ClaudeSetting.Named(command).WithValue(cli.Store.Load(), value));
+
     [Given("the config file contains {string}")]
     public void GivenTheConfigFileContains(string content)
     {
@@ -101,6 +105,13 @@ public sealed partial class CliSteps(CliDriver cli, IUnitTestRuntimeProvider run
 
     [Then("the saved AI token is {string}")]
     public void ThenTheSavedAiTokenIs(string token) => Assert.Equal(token, cli.Store.Load().AnthropicApiKey);
+
+    [Then("the saved Claude setting {string} is {string}")]
+    public void ThenTheSavedClaudeSettingIs(string command, string value) =>
+        Assert.Equal(value, ClaudeSetting.Named(command).SavedValue(cli.Store.Load()));
+
+    [Then("no Claude setting {string} is saved")]
+    public void ThenNoClaudeSettingIsSaved(string command) => Assert.Null(ClaudeSetting.Named(command).SavedValue(cli.Store.Load()));
 
     [Then("tokens are saved under {string}")]
     public void ThenTokensAreSavedUnder(string folder)

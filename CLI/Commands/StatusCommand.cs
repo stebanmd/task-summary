@@ -21,6 +21,11 @@ public sealed class StatusCommand(IAnsiConsole console, ConfigStore store) : Com
             .AddRow(TokenKind.GitHub.Label(), TokenMarkup(store, config, TokenKind.GitHub))
             .AddRow(TokenKind.Ai.Label(), TokenMarkup(store, config, TokenKind.Ai))
             .AddRow("Current repository", RepositoryMarkup(config));
+        foreach (var setting in ClaudeSetting.All)
+        {
+            table.AddRow(setting.Label, ClaudeMarkup(store, config, setting));
+        }
+
         console.Write(table);
     }
 
@@ -28,6 +33,14 @@ public sealed class StatusCommand(IAnsiConsole console, ConfigStore store) : Com
         store.EnvironmentToken(kind) is not null ? $"[green]set by {kind.EnvironmentVariable()}[/]"
         : string.IsNullOrEmpty(kind.SavedValue(config)) ? "[yellow]not set[/]"
         : "[green]set[/]";
+
+    private static string ClaudeMarkup(ConfigStore store, UserConfig config, ClaudeSetting setting)
+    {
+        var value = Markup.Escape(store.ClaudeValue(setting, config));
+        return store.EnvironmentValue(setting.EnvironmentVariable) is not null ? $"{value} [grey](set by {setting.EnvironmentVariable})[/]"
+            : string.IsNullOrWhiteSpace(setting.SavedValue(config)) ? $"{value} [grey](default)[/]"
+            : value;
+    }
 
     private static string RepositoryMarkup(UserConfig config) =>
         config.DescribeRepository() is { } repository ? $"[green]{Markup.Escape(repository)}[/]" : "[yellow]not set[/]";
